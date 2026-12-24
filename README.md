@@ -1,598 +1,199 @@
+<div align="center">
+
 # SUPPLYSCOPE
 
-### AI-Powered Supply Chain Intelligence & Predictive Operations Platform
+### Your supply chain. One conversation.
 
-> Transforming Supply Chain Data into Strategic Business Decisions
+Ask a supply chain question in plain English. The AI plans the analysis, Python does the maths, and you get an answer you can check.
 
-<p align="left">
-  <img src="https://img.shields.io/badge/Python-Data%20Processing-blue?style=for-the-badge&logo=python" />
-  <img src="https://img.shields.io/badge/MySQL-Database-orange?style=for-the-badge&logo=mysql" />
-  <img src="https://img.shields.io/badge/Tableau-Visualization-blue?style=for-the-badge&logo=tableau" />
-  <img src="https://img.shields.io/badge/Streamlit-AI%20Application-red?style=for-the-badge&logo=streamlit" />
-  <img src="https://img.shields.io/badge/Google%20Gemini-LLM%20Integration-8E75B2?style=for-the-badge&logo=googlegemini" />
-  <img src="https://img.shields.io/badge/Domain-Supply%20Chain-purple?style=for-the-badge" />
-</p>
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Gemini](https://img.shields.io/badge/Gemini-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
+![Pandas](https://img.shields.io/badge/Pandas-150458?style=for-the-badge&logo=pandas&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
+![Tableau](https://img.shields.io/badge/Tableau-E97627?style=for-the-badge&logo=tableau&logoColor=white)
 
----
+[How it works](#how-it-works) · [Four ways to use it](#four-ways-to-use-it) · [Run it yourself](#run-it-yourself) · [Dashboards](#the-dashboards) · [Limitations](#limitations)
 
-# Project Overview
+<img src="docs/images/chat.png" alt="SUPPLYSCOPE chat workspace with suggested questions about revenue, suppliers, inventory and deliveries" width="100%">
 
-SUPPLYSCOPE is an end-to-end **Supply Chain Intelligence & Predictive Operations Platform** designed to provide visibility, analytical intelligence, and decision support across supply chain operations.
-
-The platform integrates multiple business functions into a unified analytical environment, helping users understand operational performance, identify inefficiencies, evaluate business trends, and make data-driven decisions.
-
-SUPPLYSCOPE combines:
-
-* SQL-based Business Analytics
-* Python Data Processing and Exploration
-* Demand Forecasting
-* Interactive Tableau Dashboards
-* AI-Powered Conversational Analytics
-
-A key feature of the platform is its AI chatbot, which allows users to interact with supply chain datasets using natural language instead of manually writing queries or navigating multiple dashboards.
+</div>
 
 ---
 
-# Business Problem
+## The idea
 
-Supply chain operations generate large volumes of data across procurement, inventory, warehousing, transportation, and customer orders.
+Language models can sound certain and still get the numbers wrong. In a supply chain, a confident wrong number costs money.
 
-However, disconnected information and limited analytical visibility can create challenges such as:
+So SUPPLYSCOPE splits the job:
 
-* Inventory shortages and overstocking.
-* Supplier performance inefficiencies.
-* Delayed shipments and delivery issues.
-* Increasing transportation costs.
-* Inaccurate demand planning.
-* Difficulty identifying operational bottlenecks.
-* Time-consuming business reporting and analysis.
+> **The AI talks. The code calculates.**
 
-SUPPLYSCOPE addresses these challenges through integrated analytics, predictive techniques, interactive visualizations, and AI-assisted data exploration.
+Gemini works out what you are asking and writes a structured plan. Pandas runs that plan on the real tables. Gemini then explains the result, using only the numbers Pandas returned.
 
----
+## How it works
 
-# Solution Architecture
-
-The platform follows a layered architecture that connects data generation, processing, storage, analytics, visualization, and AI-powered interaction.
-
-```text
-                 DATA GENERATION
-                        |
-                        v
-               SYNTHETIC DATASETS
-                        |
-                        v
-               PYTHON DATA PROCESSING
-                        |
-                        v
-                  MYSQL DATABASE
-                        |
-             +----------+----------+
-             |                     |
-             v                     v
-       SQL ANALYTICS          PYTHON ANALYTICS
-             |                     |
-             v                     v
-       BUSINESS KPIs         DEMAND FORECASTING
-             |                     |
-             +----------+----------+
-                        |
-                        v
-                TABLEAU DASHBOARDS
-                        |
-                        |
-                AI CHATBOT LAYER
-                        |
-                        v
-                STREAMLIT INTERFACE
-                        |
-                        v
-                  GEMINI LLM
-                        |
-                        v
-              STRUCTURED QUERY PLAN
-                        |
-                        v
-              PYTHON / PANDAS ENGINE
-                        |
-                        v
-              CALCULATED DATA RESULTS
-                        |
-                        v
-              GEMINI RESPONSE GENERATION
-                        |
-                        v
-               NATURAL LANGUAGE ANSWERS
+```mermaid
+flowchart TD
+    Q["Your question"] --> P["Gemini writes an analysis plan"]
+    P --> V["Pydantic checks the plan's structure"]
+    V --> E["Pandas joins, filters and calculates"]
+    D[("8 datasets")] --> E
+    E --> G["Gemini explains the result"]
+    G --> A["Plain-English answer"]
 ```
 
----
+Ask **"Which product earned the most?"** and the plan is simple: join Orders to Products, add up Revenue, group by product, sort from highest. Pandas gets **CoolMax Refrigerator, 2.71 million**, from all 20,000 orders. Follow-up questions keep the context of earlier ones.
 
-# Technology Stack
+## Four ways to use it
 
-| Category                    | Technologies                      |
-| --------------------------- | --------------------------------- |
-| Programming                 | Python                            |
-| Data Processing             | Pandas, NumPy                     |
-| Data Generation             | Python, Faker                     |
-| Database                    | MySQL                             |
-| Query Language              | SQL                               |
-| Data Visualization          | Tableau                           |
-| Forecasting                 | Python, Moving Average Techniques |
-| AI Model Integration        | Google Gemini API                 |
-| AI Application Framework    | Streamlit                         |
-| Data Execution              | Pandas                            |
-| Structured Query Validation | Pydantic                          |
-| Version Control             | Git, GitHub                       |
+| Mode | What it does | Needs an API key |
+|---|---|:---:|
+| **Chat** | Answers questions about orders, suppliers, stock, shipments and forecasts | Yes |
+| **Document QA** | Answers from Word, PDF, Excel and text files, and shows its sources | Yes |
+| **Investigation** | Runs a full health check and flags what needs attention | No |
+| **Root Cause Analysis** | Compares regions, suppliers, warehouses and transport to find weak spots | No |
 
----
+### Investigation mode
 
-# Data Layer
+One view of the whole operation. In the sample data, it finds that **2,046 of 20,000 orders (10.23%)** are delayed or pending.
 
-SUPPLYSCOPE uses synthetically generated supply chain datasets representing the operations of a simulated logistics company.
+<img src="docs/images/investigation.png" alt="Investigation mode showing order totals, an unfulfilled rate of 10.23 percent and key findings" width="100%">
 
-The datasets were generated using Python and Faker to create realistic sample business records without exposing confidential company information.
+### Root cause analysis
 
-### Dataset Overview
+Rates, not just counts, so a busy supplier is not blamed for being busy.
 
-| Dataset         |    Records | Description                       |
-| --------------- | ---------: | --------------------------------- |
-| Orders          |     20,000 | Customer order transactions       |
-| Products        |         25 | Product and category information  |
-| Suppliers       |         10 | Supplier information              |
-| Inventory       |         25 | Product inventory records         |
-| Shipments       |     20,000 | Shipment and delivery information |
-| Warehouses      |          5 | Warehouse information             |
-| Regions         |          5 | Regional business information     |
-| Demand Forecast |        300 | Demand forecasting records        |
-| **Total**       | **40,370** | **Across 8 datasets**             |
+<img src="docs/images/root-cause.png" alt="Root cause analysis listing the region, supplier, warehouse and transport mode with the highest problem rates" width="100%">
 
-The datasets form the foundation for SQL analysis, Python-based exploration, Tableau dashboards, and AI-powered conversational analytics.
+### Document QA
 
----
+Drop files into `Documents/uploaded` and ask about them. Every answer lists the files it came from.
 
-# Core Platform Modules
+<img src="docs/images/document-qa.png" alt="Document QA mode with 121 searchable passages indexed" width="100%">
 
-## 1. Executive Control Tower
+## Run it yourself
 
-Provides an executive-level overview of overall supply chain performance.
+You need Python 3.10 or newer. Chat and Document QA also need a [Gemini API key](https://aistudio.google.com/apikey).
 
-**Key Performance Indicators**
-
-* Total Revenue
-* Total Orders
-* Average Order Value
-* Fulfillment Rate
-
-**Analytical Insights**
-
-* Revenue Trends
-* Regional Performance
-* Category Contribution
-* Top Revenue-Generating Products
-
-## 2. Inventory Intelligence
-
-Monitors inventory distribution, stock availability, and warehouse-level performance.
-
-**Key Performance Indicators**
-
-* Total Inventory Units
-* Total Warehouses
-* Product Categories
-* Product Count
-
-**Analytical Insights**
-
-* Inventory Distribution
-* Warehouse Performance
-* Category Inventory Analysis
-* Product-Level Stock Analysis
-
-## 3. Supplier Performance
-
-Evaluates supplier contribution and performance across business operations.
-
-**Key Performance Indicators**
-
-* Total Suppliers
-* Supplier Revenue
-* Average Revenue per Supplier
-* Total Orders
-
-**Analytical Insights**
-
-* Supplier Revenue Trends
-* Supplier Rankings
-* Regional Supplier Analysis
-* Category Contribution
-
-## 4. Logistics Performance
-
-Provides visibility into shipment operations and transportation efficiency.
-
-**Key Performance Indicators**
-
-* Total Shipments
-* On-Time Delivery Rate
-* Shipping Cost
-* Delayed Shipments
-
-**Analytical Insights**
-
-* Shipment Trends
-* Delivery Status Analysis
-* Transport Mode Performance
-* Shipping Cost Distribution
-
-## 5. Demand Forecasting
-
-Supports demand planning and inventory-related decision-making through forecasting techniques.
-
-**Key Performance Indicators**
-
-* Forecast Demand
-* Forecast Accuracy
-* Safety Stock
-* Average Stock Gap
-
-**Analytical Insights**
-
-* Forecast Demand Trends
-* Demand Prioritization
-* Category Forecast Analysis
-* Product-Level Forecast Planning
-
----
-
-# AI-Powered Conversational Analytics
-
-One of the major components of SUPPLYSCOPE is its **AI-powered Supply Chain Chatbot**.
-
-The chatbot allows users to interact with supply chain datasets through natural language.
-
-Instead of manually writing SQL queries or navigating multiple dashboards, users can ask business questions and receive analytical answers.
-
-### Key Capabilities
-
-* Natural Language Querying
-* Multi-Dataset Analysis
-* Automated Query Planning
-* Data Filtering and Aggregation
-* Business Metric Calculation
-* Contextual Response Generation
-
-### Technology Used
-
-| Component           | Technology      | Responsibility                                            |
-| ------------------- | --------------- | --------------------------------------------------------- |
-| User Interface      | Streamlit       | Provides the chatbot interface                            |
-| Language Model      | Google Gemini   | Understands questions and generates responses             |
-| Query Planning      | Python + Gemini | Converts questions into structured analysis plans         |
-| Data Execution      | Python + Pandas | Executes analytical operations                            |
-| Plan Validation     | Pydantic        | Validates structured query plans                          |
-| Response Generation | Gemini          | Converts calculated results into natural-language answers |
-
-### Chatbot Architecture
-
-```text
-          USER QUESTION
-                |
-                v
-        STREAMLIT INTERFACE
-                |
-                v
-        GEMINI QUERY ENGINE
-                |
-                v
-         GEMINI PLANNER
-                |
-                v
-       STRUCTURED ANALYSIS PLAN
-                |
-                v
-      MULTI-DATASET EXECUTOR
-                |
-                v
-          PANDAS ENGINE
-                |
-                v
-        CALCULATED RESULTS
-                |
-                v
-      GEMINI RESPONSE GENERATOR
-                |
-                v
-       NATURAL LANGUAGE ANSWER
-                |
-                v
-         STREAMLIT DISPLAY
-```
-
-### How It Works
-
-**Step 1: User Input**
-
-The user asks a question in natural language.
-
-Example:
-
-`How many fulfilled orders do we have?`
-
-**Step 2: AI Interpretation**
-
-Gemini interprets the question and generates a structured analysis plan describing the required dataset, filters, and aggregation.
-
-**Step 3: Query Execution**
-
-The Python-based execution engine processes the structured plan using Pandas.
-
-It performs the actual filtering, calculations, and aggregations on the datasets.
-
-**Step 4: Response Generation**
-
-The calculated result is passed to Gemini, which converts it into a clear business-oriented response.
-
-**Step 5: Result Display**
-
-The final answer is displayed through the Streamlit interface.
-
-### Example Questions
-
-* How many orders do we have?
-* How many fulfilled orders are there?
-* What is the total revenue?
-* Which region has the highest number of orders?
-* What is the average order value?
-* Which suppliers contribute the most revenue?
-* Which products have inventory shortages?
-
-**Core Concept:**
-
-Gemini handles natural-language understanding and response generation, while Python and Pandas perform the actual data calculations.
-
-The chatbot uses a pretrained language model through the Gemini API. The model is not trained or fine-tuned as part of this project.
-
----
-
-# SQL Analytics Layer
-
-The SQL analytics layer contains business-oriented queries designed to extract insights from supply chain operations.
-
-### Executive Analytics
-
-* Revenue Analysis
-* Order Analysis
-* Category Performance
-* Regional Performance
-
-### Inventory Analytics
-
-* Inventory Distribution
-* Warehouse Analysis
-* Product Stock Analysis
-* Inventory Trends
-
-### Supplier Analytics
-
-* Supplier Revenue Analysis
-* Supplier Ranking
-* Category Contribution
-
-### Logistics Analytics
-
-* Shipping Cost Analysis
-* Delivery Performance
-* Transport Mode Analysis
-
-### Demand Analytics
-
-* Forecast Accuracy
-* Demand Prioritization
-* Safety Stock Analysis
-* Stock Gap Analysis
-
-### Advanced SQL Concepts
-
-* Common Table Expressions (CTEs)
-* Window Functions
-* Ranking Functions
-* Running Aggregations
-* Revenue Contribution Analysis
-* Regional Performance Rankings
-
----
-
-# Python Analytics & Forecasting
-
-Python is used for data generation, data processing, exploratory analysis, and forecasting.
-
-### Data Processing
-
-* Synthetic Dataset Generation
-* Data Cleaning
-* Data Transformation
-* Data Type Conversion
-* Dataset Preparation
-
-### Exploratory Data Analysis
-
-* Revenue Distribution
-* Regional Analysis
-* Product Performance
-* Delivery Patterns
-* Operational Trends
-
-### Demand Forecasting
-
-The project uses historical demand patterns and moving-average techniques to demonstrate demand forecasting and inventory planning.
-
-The forecasting component supports:
-
-* Demand Trend Analysis
-* Future Demand Estimation
-* Product-Level Planning
-* Inventory Requirement Analysis
-
----
-
-# Project Repository Structure
-
-```text
-SUPPLYSCOPE/
-│
-├── Assets/
-│
-├── Dataset/
-│   ├── Orders.csv
-│   ├── Products.csv
-│   ├── Suppliers.csv
-│   ├── Inventory.csv
-│   ├── Shipments.csv
-│   ├── Warehouses.csv
-│   ├── Regions.csv
-│   ├── Demand_Forecast.csv
-│   │
-│   ├── gemini_planner.py
-│   ├── gemini_response_generator.py
-│   ├── multi_dataset_executor.py
-│   └── ...
-│
-├── Documentation/
-│
-├── Python/
-│   ├── Data_Generation.ipynb
-│   ├── Exploratory_Data_Analysis.ipynb
-│   └── Demand_Forecasting.ipynb
-│
-├── SQL/
-│   ├── Database_Setup.sql
-│   ├── Executive_Control_Tower.sql
-│   ├── Inventory_Intelligence.sql
-│   ├── Supplier_Intelligence.sql
-│   ├── Logistics_Intelligence.sql
-│   ├── Demand_Forecasting.sql
-│   └── Advanced_Analytics.sql
-│
-├── Tableau/
-│   └── Supplyscope.twbx
-│
-├── app.py
-├── requirements.txt
-├── .env.example
-├── .gitignore
-├── README.md
-└── LICENSE
-```
-
-*Note: The structure above illustrates the intended organisation. Adjust file and directory names to match the actual repository.*
-
----
-
-# Installation & Setup
-
-### Prerequisites
-
-* Python 3.10+
-* MySQL
-* Tableau Desktop (for workbook editing)
-* Google Gemini API key
-
-### 1. Clone the Repository
+**1. Get the code**
 
 ```bash
-git clone YOUR_REPOSITORY_URL
+git clone https://github.com/ranjith-nayak/SUPPLYSCOPE.git
 cd SUPPLYSCOPE
 ```
 
-### 2. Create a Virtual Environment
+**2. Create an environment and install**
 
 ```bash
 python -m venv .venv
-```
 
-Activate it on Windows:
+# Windows
+.venv\Scripts\activate
 
-```powershell
-.venv\Scripts\Activate.ps1
-```
+# macOS or Linux
+source .venv/bin/activate
 
-### 3. Install Dependencies
-
-```bash
 pip install -r requirements.txt
 ```
 
-### 4. Configure Gemini API Key
+**3. Add your key**
 
-Create a `.env` file in the project root:
+Copy `.env.example` to `.env` and put your key in it:
 
 ```env
-GEMINI_API_KEY=your_actual_api_key
+GEMINI_API_KEY=your_api_key_here
 ```
 
-The `.env` file must not be committed to GitHub.
+`.env` is ignored by Git, so your key stays on your computer.
 
-### 5. Run the Chatbot
+**4. Start the app**
 
 ```bash
 python -m streamlit run app.py
 ```
 
-The application will open in your browser.
+### Questions to try
 
-*Database setup and dataset paths may require configuration according to your local environment.*
+- Which region generates the highest revenue, and how much does it contribute?
+- Which products are below their reorder point across warehouses?
+- Compare delivery performance by transport mode.
+- Show monthly revenue.
 
----
+## The dashboards
 
-# Project Impact
+SUPPLYSCOPE began as a SQL and Tableau project. The five dashboards are in `Tableau/Supplyscope.twbx`.
 
-SUPPLYSCOPE demonstrates how multiple technologies can work together to create a unified supply chain intelligence environment.
+<img src="docs/images/dashboard-executive.png" alt="Executive Control Tower dashboard with revenue, orders and fulfillment rate" width="100%">
 
-The platform provides:
+| Inventory | Suppliers |
+|:---:|:---:|
+| <img src="docs/images/dashboard-inventory.png" alt="Inventory dashboard"> | <img src="docs/images/dashboard-suppliers.png" alt="Supplier performance dashboard"> |
+| **Logistics** | **Demand forecasting** |
+| <img src="docs/images/dashboard-logistics.png" alt="Logistics dashboard"> | <img src="docs/images/dashboard-forecasting.png" alt="Demand forecasting dashboard"> |
 
-* Improved visibility into supply chain operations.
-* Centralized analytical insights across business functions.
-* Better inventory and demand planning support.
-* Supplier and logistics performance evaluation.
-* Interactive business intelligence dashboards.
-* Natural-language access to operational datasets through AI.
+**Watch:** [walkthrough of the original version](https://youtu.be/tm4KE1aMjng), recorded before the AI was added.
 
----
+## The data
 
-# Future Enhancements
+All data is synthetic, generated with Python and Faker. No real company's information is used.
 
-* Real-Time Supply Chain Data Integration
-* Automated Demand Forecasting
-* Supplier Risk Prediction
-* Intelligent Inventory Replenishment
-* Predictive Logistics Optimization
-* AI-Assisted Root Cause Analysis
-* Advanced Supply Chain Decision Support
+| Dataset | Rows | Dataset | Rows |
+|---|---:|---|---:|
+| Orders | 20,000 | Inventory | 25 |
+| Shipments | 20,000 | Suppliers | 10 |
+| Demand forecast | 300 | Warehouses | 5 |
+| Products | 25 | Regions | 5 |
 
----
+## Project structure
 
-# Project Highlights
+```text
+SUPPLYSCOPE/
+├── app.py                          Streamlit app
+├── Dataset/
+│   ├── *.csv                       The 8 datasets
+│   ├── gemini_planner.py           Turns a question into a plan
+│   ├── multi_dataset_executor.py   Runs the plan with Pandas
+│   ├── gemini_response_generator.py  Explains the result
+│   ├── Investigation/              Health check and root cause engines
+│   └── Document_Intelligence/      File loading, search and answers
+├── Documents/uploaded/             Sample documents for Document QA
+├── SQL/                            Database setup and analytics queries
+├── Python/                         Data generation, EDA and forecasting notebooks
+├── Tableau/                        Dashboard workbook
+└── Documentation/                  Data dictionary, model and business rules
+```
 
-* End-to-End Supply Chain Intelligence Platform
-* Eight Integrated Synthetic Datasets
-* Python-Based Data Generation and Processing
-* SQL Business Analytics
-* Five Tableau Business Dashboards
-* Demand Forecasting and Inventory Planning
-* Gemini-Powered Conversational Analytics
-* Multi-Dataset Natural Language Querying
-* Streamlit-Based AI Application
+## Tests
 
----
+These run without an API key:
 
-# Author
+```bash
+python -m Dataset.test_orders_execution
+python test_document_loader.py
+```
 
-**Ranjith A R**
+The first runs 25 order questions through the rule-based planner and Pandas. The second checks that every sample document can be read. The `test_gemini*.py` scripts call Gemini, so they need a key.
 
-* Portfolio: https://ranjith-nayak.github.io
-* GitHub: https://github.com/ranjith-nayak
-* LinkedIn: https://www.linkedin.com/in/ranjith-nayak
+## Limitations
 
----
+- The data is generated, so the findings show how the tool works, not how a real business performs.
+- Gemini can misread a question. Open **Explore result details** under an answer to see what was calculated.
+- Root cause analysis shows where problems cluster. It does not prove what caused them.
+- Tableau labels revenue in $ and the chat answers in ₹. The underlying values are the same, with no conversion.
+- Forecasts use moving averages, not a trained model.
 
-*SUPPLYSCOPE | Turning Supply Chain Data into Intelligence.*
+## What's next
+
+- Live demo online
+- Automated tests on every change
+- Trained forecasting models
+- Upload your own dataset
+
+## Author
+
+**Ranjith A R** · [GitHub](https://github.com/ranjith-nayak) · [LinkedIn](https://www.linkedin.com/in/ranjith-a-r) · [Portfolio](https://ranjith-a-r.vercel.app)
+
+Licensed under [Apache 2.0](LICENSE).
+
+If this gave you an idea, a ⭐ helps other people find it.

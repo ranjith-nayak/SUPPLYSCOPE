@@ -1,0 +1,45 @@
+SUPPLYSCOPE DEMO | ORDER FULFILLMENT AND SHIPMENT EXCEPTIONS
+Document ID: DEMO-OPS-GUIDE-002
+Status: Fictional training example; not an approved company policy
+
+PURPOSE
+Explain a sample order-to-shipment flow and the information to review when an order is delayed or a shipment exception occurs.
+
+ORDER-TO-SHIPMENT FLOW
+1. Review the customer order and confirm the order ID, items, quantities, requested delivery date, and destination.
+2. Check inventory availability at the assigned warehouse. If stock is insufficient, follow the organization's approved replenishment or allocation process.
+3. Confirm order status and any holds before picking.
+4. Pick and verify the requested items and quantities.
+5. Pack the goods and prepare shipment documents.
+6. Record shipment ID, transport mode, ship date, carrier/tracking reference where available, and destination.
+7. Monitor delivery status until proof of delivery or another final outcome is recorded.
+8. Update the order and shipment records so the operational status is consistent.
+
+EXCEPTION TYPES
+- Delayed: the order or shipment is not progressing by the expected time.
+- Short shipment: fewer units were shipped or received than expected.
+- Damaged: goods arrived in damaged condition.
+- Lost / missing: the shipment cannot be located from available tracking information.
+- Failed delivery: the carrier could not complete delivery.
+- Status mismatch: order, shipment, and receiving records disagree.
+
+EXCEPTION INVESTIGATION CHECKLIST
+- Confirm Order_ID and Shipment_ID.
+- Compare order quantity, shipped quantity, and received quantity when those fields are available.
+- Review Ship_Date, Delivery_Date, and the latest Delivery_Status.
+- Check the destination warehouse or region and the transport mode.
+- Record the last confirmed event and the source of the information.
+- Contact the responsible operations team or carrier under the approved company process.
+- Record the resolution and update the appropriate operational system.
+
+DATA QUALITY RULE
+Do not assume that a blank delivery date means the shipment is delayed. It may be pending, in transit, or missing data. Check the status and available evidence before classifying it.
+
+EXAMPLE QUESTIONS FOR SUPPLYSCOPE
+- What details should I check when investigating a delayed shipment?
+- What is the difference between a delayed order and a shipment exception?
+- Which dates are useful for calculating transit time?
+- What records should be checked if an order and shipment have different statuses?
+- What does a status mismatch mean?
+
+Notice: This file is fictional training material created to test document retrieval and question answering. It does not replace approved company procedures.

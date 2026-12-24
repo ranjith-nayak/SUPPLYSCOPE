@@ -1,4 +1,5 @@
 import json
+import re
 import sys
 import traceback
 from datetime import datetime
@@ -14,6 +15,11 @@ except ModuleNotFoundError as exc:
     raise ModuleNotFoundError(
         "streamlit is required to run this app. Install the project dependencies first."
     ) from exc
+
+from dotenv import load_dotenv
+
+# Read GEMINI_API_KEY from a local .env file before the engines start.
+load_dotenv(Path(__file__).resolve().parent / ".env")
 
 from Dataset.gemini_query_engine import GeminiQueryEngine
 from Dataset.data_manager import SupplyScopeData
@@ -277,7 +283,9 @@ def is_document_receiving_question(question: str) -> bool:
     """Route questions about the synthetic receiving workbook to Document QA."""
     q = (question or "").lower()
     demo_po_ids = ("po-1001", "po-1002", "po-1003", "po-1004", "po-1005", "po-1006", "po-1007", "po-1008")
-    demo_suppliers = ("summit supply", "northstar packaging", "apex industrial", "bluepeak manufacturing")
+    # Only suppliers that exist solely in the demo workbook. The others are also in
+    # Suppliers.csv, so questions about them belong to the analytics engine.
+    demo_suppliers = ("northstar packaging",)
     document_terms = (
         "receiving record", "receiving spreadsheet", "sample spreadsheet",
         "expected quantity", "received quantity", "short receipt",
@@ -288,7 +296,8 @@ def is_document_receiving_question(question: str) -> bool:
     return (
         any(po in q for po in demo_po_ids)
         or any(supplier in q for supplier in demo_suppliers)
-        or any(term in q for term in document_terms)
+        # Whole words only, so "asn" does not match "hasn't" or "wasn't".
+        or any(re.search(rf"\b{re.escape(term)}s?\b", q) for term in document_terms)
     )
 
 
