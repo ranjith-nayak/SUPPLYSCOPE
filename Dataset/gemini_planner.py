@@ -393,8 +393,24 @@ Format:
 
 Use this for questions such as:
 - What percentage of orders are delayed?
-- What percentage of revenue comes from each region?
 - What is the fulfillment rate?
+
+1(b). percentage_of_total
+
+Format:
+
+{{
+  "type": "percentage_of_total",
+  "numerator": "metric_name",
+  "name": "result name"
+}}
+
+Use this when the user asks how much one group contributes to the whole,
+its share, or its percentage of the total. Examples:
+- What percentage of revenue comes from each region?
+- Which region generates the highest revenue, and how much does it contribute?
+Group by the dimension and do NOT filter to a single group, because the
+total must include every group. Use limit to shorten the final list.
 
 2. ratio
 

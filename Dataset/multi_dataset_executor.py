@@ -474,7 +474,30 @@ class MultiDatasetExecutor:
     # CALCULATIONS
     # =========================================================
 
-    def _apply_calculations(self, result, calculations):
+    @staticmethod
+    def _is_share_of_total(calculation, metrics):
+        """True when a percentage means "part of the overall total".
+
+        Dividing a metric by itself row by row always gives 100%, so a plan
+        that names the same metric twice is asking for each row's share.
+        """
+        if calculation.get("type") == "percentage_of_total":
+            return True
+        numerator = calculation.get("numerator")
+        denominator = calculation.get("denominator")
+        if numerator == denominator:
+            return True
+
+        def definition(name):
+            for metric in metrics or []:
+                if metric.get("name") == name:
+                    return {k: v for k, v in metric.items() if k != "name"}
+            return None
+
+        first, second = definition(numerator), definition(denominator)
+        return first is not None and first == second
+
+    def _apply_calculations(self, result, calculations, metrics=None):
 
         if not calculations:
             return result
@@ -487,10 +510,38 @@ class MultiDatasetExecutor:
             name = calculation.get("name")
 
             # -------------------------------------------------
+            # SHARE OF TOTAL
+            # -------------------------------------------------
+
+            if calculation_type in {"percentage", "percentage_of_total"} and (
+                self._is_share_of_total(calculation, metrics)
+            ):
+
+                numerator = calculation.get("numerator")
+                if numerator not in result.columns:
+                    raise ValueError(
+                        f"Calculation column not found: {numerator}"
+                    )
+
+                aggregation = next(
+                    (m.get("aggregation") for m in metrics or [] if m.get("name") == numerator),
+                    None,
+                )
+                if aggregation not in {None, "sum", "count", "count_if"}:
+                    raise ValueError(
+                        f"A share of the total can't be calculated from an {aggregation}."
+                    )
+
+                # Runs before the row limit, so the total covers every group.
+                values = pd.to_numeric(result[numerator], errors="coerce")
+                total = values.sum()
+                result[name] = (values / total * 100) if total else float("nan")
+
+            # -------------------------------------------------
             # PERCENTAGE
             # -------------------------------------------------
 
-            if calculation_type == "percentage":
+            elif calculation_type == "percentage":
 
                 numerator = calculation.get("numerator")
                 denominator = calculation.get("denominator")
@@ -785,7 +836,8 @@ class MultiDatasetExecutor:
 
         result = self._apply_calculations(
             result,
-            plan.get("calculations", [])
+            plan.get("calculations", []),
+            metrics
         )
 
         # -----------------------------------------------------
