@@ -180,11 +180,11 @@ These run without an API key:
 
 ```bash
 python -m Dataset.test_orders_execution
-python -m Dataset.test_share_of_total
+python -m Dataset.test_query_results
 python test_document_loader.py
 ```
 
-The first runs 25 order questions through the rule-based planner and Pandas. The second checks that a group's share is measured against the whole total. The third checks that every sample document can be read. The `test_gemini*.py` scripts call Gemini, so they need a key.
+The first runs 25 order questions through the rule-based planner and Pandas. The second checks percentage shares and filters that compare two columns. The third checks that every sample document can be read. The `test_gemini*.py` scripts call Gemini, so they need a key.
 
 ## Limitations
 

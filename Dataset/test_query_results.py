@@ -1,6 +1,6 @@
-"""Check that "share of total" questions use the overall total.
+"""Check share-of-total percentages and filters that compare two columns.
 
-Run from the project folder: python -m Dataset.test_share_of_total
+Run from the project folder: python -m Dataset.test_query_results
 """
 
 from .data_manager import SupplyScopeData
@@ -62,6 +62,16 @@ def main():
     row = executor.execute(rate_plan)["data"].iloc[0]
     assert abs(row["Share"] - row["Unfulfilled Orders"] / row["Total Orders"] * 100) < 0.01
     print(f"PASS ordinary rate: {row['Share']:.2f}%")
+
+    # Filters can compare one column with another.
+    inventory = data.inventory
+    below = int((inventory["Stock_Level"] < inventory["Reorder_Point"]).sum())
+    result = executor.execute({
+        "datasets": ["Inventory"], "operation": "raw_rows",
+        "filters": [{"column": "Stock_Level", "operator": "less_than", "value": "Reorder_Point"}],
+    })
+    assert result["row_count"] == below, f"got {result['row_count']}, expected {below}"
+    print(f"PASS column comparison: {below} products below their reorder point")
 
 
 if __name__ == "__main__":

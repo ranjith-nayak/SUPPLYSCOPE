@@ -134,6 +134,19 @@ class MultiDatasetExecutor:
                 if parsed_series.notna().any():
                     series = parsed_series
 
+            # A plan may compare two columns, such as Stock_Level < Reorder_Point,
+            # or send a number as text.
+            if isinstance(value, str) and operator not in {"contains", "in", "not_in"}:
+                if value in result.columns:
+                    value = result[value]
+                elif pd.api.types.is_numeric_dtype(series) and not pd.api.types.is_bool_dtype(series):
+                    try:
+                        value = float(value.replace(",", ""))
+                    except ValueError:
+                        raise ValueError(
+                            f"Filter value for {column} is not a number or a column: {value}"
+                        )
+
             if operator == "equals":
 
                 if pd.api.types.is_datetime64_any_dtype(series):
