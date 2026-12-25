@@ -1,4 +1,5 @@
 import json
+import os
 import re
 import sys
 import traceback
@@ -21,6 +22,7 @@ from dotenv import load_dotenv
 # Read GEMINI_API_KEY from a local .env file before the engines start.
 load_dotenv(Path(__file__).resolve().parent / ".env")
 
+from demo_guard import DemoGuard, debug_enabled, friendly_error
 from Dataset.gemini_query_engine import GeminiQueryEngine
 from Dataset.data_manager import SupplyScopeData
 from Dataset.Investigation.investigation_engine import SupplyScopeInvestigationEngine
@@ -36,8 +38,16 @@ st.set_page_config(
     page_title="SUPPLYSCOPE | Intelligence",
     page_icon="📦",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="auto",
 )
+
+# On Streamlit Community Cloud the settings live in the app's Secrets box.
+try:
+    for _name in ("GEMINI_API_KEY", "DEMO_SESSION_LIMIT", "DEMO_DAILY_LIMIT"):
+        if _name in st.secrets:
+            os.environ[_name] = str(st.secrets[_name]).strip()
+except FileNotFoundError:
+    pass  # No secrets file: running locally with .env.
 
 # ---------- Visual system ----------
 st.markdown(
@@ -216,7 +226,32 @@ def load_document_qa_engine():
     return engine
 
 
+@st.cache_resource(show_spinner=False)
+def load_guard():
+    """One guard shared by every visitor."""
+    return DemoGuard()
+
+
+def ask_with_guard(kind, question, is_opening_question, ask):
+    """Reuse opening answers and apply demo limits. Returns (response, notice)."""
+    guard = load_guard()
+    if is_opening_question:
+        saved = guard.cached(kind, question)
+        if saved is not None:
+            return saved, None
+    notice = guard.check(question, st.session_state.questions_used)
+    if notice:
+        return None, notice
+    st.session_state.questions_used += 1
+    response = ask()
+    if is_opening_question:
+        guard.remember(kind, question, response)
+    return response, None
+
+
 # ---------- State ----------
+if "questions_used" not in st.session_state:
+    st.session_state.questions_used = 0
 if "messages" not in st.session_state:
     st.session_state.messages = []
 if "analysis_history" not in st.session_state:
@@ -320,7 +355,13 @@ def submit_question(question):
                     for m in st.session_state.messages[:-1]
                     if m.get("mode") == "document" or m.get("role") == "user"
                 ][-10:]
-                response = document_engine.answer(question, history=document_history)
+                response, notice = ask_with_guard(
+                    "document", question, len(st.session_state.messages) == 1,
+                    lambda: document_engine.answer(question, history=document_history),
+                )
+            if notice:
+                st.session_state.messages.append({"role": "assistant", "content": notice})
+                return
 
             st.session_state.messages.append({
                 "role": "assistant",
@@ -345,11 +386,17 @@ def submit_question(question):
         # and the response is generated.
         with st.spinner("SUPPLYSCOPE is analysing your question…"):
             engine = load_engine()
-            response = engine.ask(
-                question,
-                conversation_history=history,
-                analysis_history=st.session_state.analysis_history,
+            response, notice = ask_with_guard(
+                "chat", question, len(st.session_state.messages) == 1,
+                lambda: engine.ask(
+                    question,
+                    conversation_history=history,
+                    analysis_history=st.session_state.analysis_history,
+                ),
             )
+        if notice:
+            st.session_state.messages.append({"role": "assistant", "content": notice})
+            return
 
         answer = response.get(
             "answer",
@@ -381,13 +428,9 @@ def submit_question(question):
     except Exception as exc:
         st.session_state.messages.append({
             "role": "assistant",
-            "content": (
-                "I couldn't complete that analysis. Check the API configuration "
-                "and dataset loading, then try again. Technical details are "
-                "available below if needed."
-            ),
+            "content": friendly_error(exc),
             "error": str(exc),
-            "traceback": traceback.format_exc(),
+            "traceback": traceback.format_exc() if debug_enabled() else None,
             "question": question,
             "timestamp": datetime.now().strftime("%H:%M"),
         })
@@ -519,7 +562,16 @@ if workspace_mode == "Document QA":
             document_history = [dict(message) for message in st.session_state.document_messages]
             st.session_state.document_messages.append({"role": "user", "content": question})
             with st.spinner("Searching documents and preparing an evidence-based answer…"):
-                result = document_engine.answer(question, history=document_history)
+                try:
+                    result, notice = ask_with_guard(
+                        "document", question, not document_history,
+                        lambda: document_engine.answer(question, history=document_history),
+                    )
+                except Exception as exc:
+                    traceback.print_exc()
+                    result, notice = None, friendly_error(exc)
+                if notice:
+                    result = {"answer": notice}
             st.session_state.document_messages.append({
                 "role": "assistant",
                 "content": result.get("answer", "No answer was generated."),
@@ -532,13 +584,9 @@ if workspace_mode == "Document QA":
 
     except Exception as exc:
         st.error("Document QA could not start.")
-        with st.expander("Technical details", expanded=True):
+        traceback.print_exc()
+        if debug_enabled():
             st.exception(exc)
-        st.info(
-            "Check that Dataset/Document_Intelligence/document_loader.py, "
-            "document_search.py and document_qa_engine.py exist, and that GEMINI_API_KEY "
-            "is configured in the same environment used to run Streamlit."
-        )
 
     st.stop()
 
@@ -604,7 +652,8 @@ if workspace_mode == "Root Cause Analysis":
 
     except Exception as exc:
         st.error("Root Cause Analysis could not complete.")
-        with st.expander("Technical details", expanded=True):
+        traceback.print_exc()
+        if debug_enabled():
             st.exception(exc)
     st.stop()
 
@@ -771,7 +820,8 @@ if workspace_mode == "Investigation Mode":
             "Investigation Mode could not complete. "
             "The Chat workspace remains available."
         )
-        with st.expander("Technical details", expanded=True):
+        traceback.print_exc()
+        if debug_enabled():
             st.exception(exc)
 
     st.stop()
@@ -855,7 +905,8 @@ for index, message in enumerate(st.session_state.messages):
 
 # ---------- Composer ----------
 st.markdown(
-    '<div class="tiny-note" style="margin:4px 0 8px 4px">Press Enter to send · SUPPLYSCOPE will show an analysing indicator while it works.</div>',
+    '<div class="tiny-note" style="margin:4px 0 8px 4px">Questions go to Google Gemini, so please don\'t type private information. '
+    f'{load_guard().session_limit} AI questions per visit.</div>',
     unsafe_allow_html=True,
 )
 prompt = st.chat_input("Ask about revenue, suppliers, inventory, shipments, forecasts…")
@@ -863,7 +914,7 @@ if prompt:
     submit_question(prompt)
     st.rerun()
 
-if st.session_state.engine_error:
+if st.session_state.engine_error and debug_enabled():
     st.warning("The last request returned an error. Open the technical details under that response to inspect it.")
 
 st.markdown(

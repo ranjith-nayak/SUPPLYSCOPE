@@ -113,6 +113,16 @@ GEMINI_API_KEY=your_api_key_here
 python -m streamlit run app.py
 ```
 
+### Put it online
+
+The app runs on [Streamlit Community Cloud](https://share.streamlit.io). Point it at `app.py` and add this in **Advanced settings → Secrets**:
+
+```toml
+GEMINI_API_KEY = "your_api_key_here"
+```
+
+`demo_guard.py` protects the shared key: 10 AI questions per visit and 150 a day. Change them with `DEMO_SESSION_LIMIT` and `DEMO_DAILY_LIMIT`. Set `SUPPLYSCOPE_DEBUG=1` on your own computer to see full error details.
+
 ### Questions to try
 
 - Which region generates the highest revenue, and how much does it contribute?
