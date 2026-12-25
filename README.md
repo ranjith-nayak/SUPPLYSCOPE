@@ -6,6 +6,8 @@
 
 Ask a supply chain question in plain English. The AI plans the analysis, Python does the maths, and you get an answer you can check.
 
+<a href="https://supplyscope.streamlit.app"><img src="https://img.shields.io/badge/Try_the_live_demo-45E0C1?style=for-the-badge&logo=streamlit&logoColor=black" alt="Try the live demo"></a>
+
 ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Gemini](https://img.shields.io/badge/Gemini-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
@@ -20,6 +22,8 @@ Ask a supply chain question in plain English. The AI plans the analysis, Python 
 </div>
 
 ---
+
+> **About the demo:** it allows 10 AI questions per visit. If nobody has used it for a while, it may be asleep, so click the button to wake it and give it a minute.
 
 ## The idea
 
@@ -74,7 +78,7 @@ Drop files into `Documents/uploaded` and ask about them. Every answer lists the 
 
 ## Run it yourself
 
-You need Python 3.10 or newer. Chat and Document QA also need a [Gemini API key](https://aistudio.google.com/apikey).
+You need Python 3.11 or newer. Chat and Document QA also need a [Gemini API key](https://aistudio.google.com/apikey).
 
 **1. Get the code**
 
@@ -196,7 +200,6 @@ The first runs 25 order questions through the rule-based planner and Pandas. The
 
 ## What's next
 
-- Live demo online
 - Automated tests on every change
 - Trained forecasting models
 - Upload your own dataset
